@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Strategi Algoritmik</title>
+    <!-- Memuat Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat KaTeX untuk render matematika -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" xintegrity="sha384-n8MVd4RsNIU0KOucqMGIgVREEsoYweqFREQ6gE2tbbtryILKNcGagCqQB8eN5vN6" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" xintegrity="sha384-XjKyOOlGwcjNTAIQHIeFw8UiVASKfFP/phhRcvYGWNNCvGZXWNvGvgaKS9kSRyMO" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" xintegrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4NIEBQIK" crossorigin="anonymous"></script>
+    <style>
+        /* Menggunakan font Inter */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Style kustom untuk opsi jawaban */
+        .option {
+            transition: all 0.2s ease-in-out;
+        }
+        .option:hover {
+            background-color: #f0f4f8; /* Tailwind gray-100 */
+        }
+        .option.selected {
+            border-color: #3b82f6; /* Tailwind blue-500 */
+            background-color: #eff6ff; /* Tailwind blue-50 */
+        }
+        .option.correct {
+            border-color: #22c55e; /* Tailwind green-500 */
+            background-color: #f0fdf4; /* Tailwind green-50 */
+        }
+        .option.incorrect {
+            border-color: #ef4444; /* Tailwind red-500 */
+            background-color: #fef2f2; /* Tailwind red-50 */
+        }
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white w-full max-w-2xl rounded-lg shadow-xl p-6 sm:p-8">
+        
+        <!-- Kontainer Kuis -->
+        <div id="quiz-container">
+            <h1 class="text-2xl sm:text-3xl font-bold text-center text-gray-900 mb-2">Kuis Strategi Algoritmik</h1>
+            <p class="text-center text-gray-600 mb-6">Menghasilkan Solusi Alternatif</p>
+            
+            <!-- Info Progress -->
+            <div id="progress" class="text-sm font-medium text-gray-500 mb-4 text-center">Soal 1 dari 10</div>
+
+            <!-- Konten Pertanyaan -->
+            <div id="question" class"text-lg font-semibold text-gray-900 mb-6" style="min-height: 50px;"></div>
+
+            <!-- Kontainer Opsi -->
+            <div id="options-container" class="space-y-3 my-6">
+                <!-- Opsi akan di-generate oleh JS -->
+            </div>
+
+            <!-- Kontainer Petunjuk (Hint) -->
+            <div id="hint-container" class="hidden my-4">
+                <button id="hint-button" class="text-sm text-blue-600 hover:text-blue-800 font-medium">
+                    Lihat Petunjuk
+                </button>
+                <div id="hint-text" class="hidden mt-2 p-3 bg-blue-50 border border-blue-200 text-blue-800 rounded-md text-sm">
+                </div>
+            </div>
+
+            <!-- Kontainer Umpan Balik (Rationale) -->
+            <div id="feedback-container" class="hidden mt-6 p-4 rounded-md text-sm">
+                <!-- Konten feedback akan di-generate oleh JS -->
+            </div>
+
+            <!-- Tombol Navigasi -->
+            <div class="mt-8 text-right">
+                <button id="next-button" class="bg-blue-600 text-white font-medium py-2 px-6 rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors">
+                    Berikutnya
+                </button>
+            </div>
+        </div>
+
+        <!-- Kontainer Skor (Hasil Akhir) -->
+        <div id="score-container" class="hidden text-center">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Kuis Selesai!</h2>
+            <p class="text-xl text-gray-700 mb-6">Skor Anda:</p>
+            <div id="score" class="text-6xl font-extrabold text-blue-600 mb-8"></div>
+            <button id="retry-button" class="bg-green-600 text-white font-medium py-3 px-8 rounded-lg shadow-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors">
+                Mulai Lagi
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA KUIS ---
+        // Diekstrak dari file yang Anda berikan
+        const quizData = [
+            {
+                "question": "Strategi algoritmik yang melibatkan eksplorasi secara mendalam dan sistematis terhadap ruang solusi, dan mundur (**backtrack**) ketika suatu jalur dipastikan tidak mengarah ke solusi yang valid, adalah strategi...",
+                "hint": "Strategi ini efektif untuk masalah seperti $N$-Queens atau teka-teki Sudoku, di mana Anda harus membatalkan pilihan sebelumnya jika buntu.",
+                "options": [
+                    {"text": "Algoritma Serakah (Greedy)", "isCorrect": false, "rationale": "Algoritma Serakah hanya fokus pada pilihan lokal terbaik dan jarang mengeksplorasi banyak alternatif solusi karena tujuannya adalah satu solusi cepat."},
+                    {"text": "Pemrograman Dinamis (Dynamic Programming)", "isCorrect": false, "rationale": "Pemrograman Dinamis menyelesaikan sub-masalah sekali dan menyimpannya, strategi ini biasanya berfokus pada solusi optimal tunggal dengan menghindari perhitungan berulang."},
+                    {"text": "Backtracking", "isCorrect": true, "rationale": "Backtracking dirancang untuk menjelajahi ruang solusi secara mendalam dan sistematis, memungkinkan penemuan semua solusi yang valid atau solusi yang memenuhi kriteria tertentu."},
+                    {"text": "Bagi dan Kuasai (Divide and Conquer)", "isCorrect": false, "rationale": "Strategi ini memecah masalah menjadi sub-masalah independen, tetapi mekanisme dasarnya tidak melibatkan pembalikan (backtracking) jalur pencarian."},
+                    {"text": "Pencarian Eksponensial", "isCorrect": false, "rationale": "Pencarian Eksponensial (Exponential Search) adalah algoritma pencarian yang digunakan pada larik, bukan strategi algoritmik umum untuk eksplorasi ruang solusi."}
+                ]
+            },
+            {
+                "question": "Metode paling sederhana yang menjamin penemuan semua alternatif solusi yang mungkin dengan menguji setiap kombinasi atau urutan yang ada di ruang solusi, terlepas dari efisiensi waktu, adalah...",
+                "hint": "Strategi ini sering dianggap 'tidak cerdas' namun paling lengkap dalam eksplorasi ruang solusi.",
+                "options": [
+                    {"text": "Algoritma Genetika", "isCorrect": false, "rationale": "Algoritma Genetika adalah metode heuristik yang meniru evolusi dan tidak menjamin penemuan semua solusi, hanya solusi yang sangat baik."},
+                    {"text": "Pencarian Berbasis Heuristik", "isCorrect": false, "rationale": "Heuristik digunakan untuk memandu pencarian secara efisien, sehingga tidak akan menguji semua alternatif solusi secara menyeluruh."},
+                    {"text": "Pencarian Menyeluruh (Brute Force)", "isCorrect": true, "rationale": "Pencarian Menyeluruh (Brute Force/Exhaustive Search) adalah strategi yang secara sistematis menguji setiap kemungkinan solusi dalam ruang solusi."},
+                    {"text": "Pencarian Graf Berkedalaman (DFS)", "isCorrect": false, "rationale": "DFS (Depth-First Search) adalah salah satu implementasi pencarian, tetapi Brute Force adalah nama strategi umum yang mewakili pencarian menyeluruh."},
+                    {"text": "Pemrograman Linear", "isCorrect": false, "rationale": "Pemrograman Linear adalah teknik matematika untuk optimasi yang memiliki batasan linear, bukan strategi untuk menghasilkan semua alternatif secara umum."}
+                ]
+            },
+            {
+                "question": "Pada masalah optimasi, Branch and Bound adalah pengembangan dari Backtracking. Fungsi utama dari 'Bound' (Batasan) dalam strategi ini untuk menemukan solusi optimal di antara alternatif adalah...",
+                "hint": "Batasan ini membantu meningkatkan efisiensi dengan menghindari penelusuran alternatif yang jelas-jelas lebih buruk dari solusi terbaik yang sudah ditemukan.",
+                "options": [
+                    {"text": "Untuk memastikan bahwa semua solusi alternatif ditemukan.", "isCorrect": false, "rationale": "Tujuan utamanya bukan untuk menemukan semua solusi, melainkan untuk menemukan yang optimal dengan cepat."},
+                    {"text": "Untuk memangkas (**pruning**) cabang-cabang dalam pohon ruang keadaan yang tidak mungkin mengandung solusi optimal.", "isCorrect": true, "rationale": "Batasan digunakan untuk menghitung nilai batas atas atau batas bawah yang memungkinkan pemangkasan cabang yang tidak menjanjikan solusi optimal."},
+                    {"text": "Untuk memecah masalah menjadi sub-masalah yang independen.", "isCorrect": false, "rationale": "Ini adalah prinsip utama dari strategi Bagi dan Kuasai (Divide and Conquer)."},
+                    {"text": "Untuk memilih opsi lokal terbaik pada setiap langkah tanpa melihat konsekuensi global.", "isCorrect": false, "rationale": "Ini adalah deskripsi dari Algoritma Serakah (Greedy)."},
+                    {"text": "Untuk menyimpan solusi sub-masalah yang telah dihitung sebelumnya.", "isCorrect": false, "rationale": "Ini adalah prinsip utama dari Pemrograman Dinamis (Dynamic Programming)."}
+                ]
+            },
+            {
+                "question": "Mengapa Algoritma Serakah (Greedy) jarang digunakan untuk menghasilkan *berbagai* alternatif solusi?",
+                "hint": "Pikirkan tentang sifat pengambilan keputusan dalam Algoritma Serakah: apakah ia mempertimbangkan masa depan atau tidak?",
+                "options": [
+                    {"text": "Karena ia memerlukan waktu yang terlalu lama untuk menghitung semua alternatif.", "isCorrect": false, "rationale": "Algoritma Serakah justru cepat karena hanya membuat pilihan lokal tanpa melihat konsekuensi jangka panjang."},
+                    {"text": "Karena ia tidak dapat diterapkan pada masalah optimasi.", "isCorrect": false, "rationale": "Algoritma Serakah sering digunakan untuk masalah optimasi, meskipun tidak selalu memberikan hasil optimal global."},
+                    {"text": "Karena fokusnya hanya pada satu pilihan lokal terbaik di setiap langkah, sehingga membatasi eksplorasi alternatif lainnya.", "isCorrect": true, "rationale": "Fokus pada optimalitas lokal membuat Algoritma Serakah mengambil satu jalur tanpa mengeksplorasi atau membandingkan alternatif jalur solusi lainnya."},
+                    {"text": "Karena ia hanya efektif untuk masalah dengan ruang solusi yang sangat kecil.", "isCorrect": false, "rationale": "Efisiensi Algoritma Serakah membuatnya cocok untuk masalah besar, tetapi tidak untuk mencari alternatif."},
+                    {"text": "Karena ia selalu menjamin solusi optimal global.", "isCorrect": false, "rationale": "Algoritma Serakah tidak selalu menjamin solusi optimal global, yang merupakan salah satu kelemahannya."}
+                ]
+            },
+            {
+                "question": "Permasalahan 'Penempatan N Ratu' ($N$-Queens Problem), di mana tujuannya adalah menemukan *semua* konfigurasi penempatan $N$ ratu catur di papan $N \\times N$ tanpa saling menyerang, paling tepat diselesaikan menggunakan strategi...",
+                "hint": "Permasalahan ini mengharuskan eksplorasi sistematis dan kemampuan untuk 'mencoba lagi' ketika terjadi pelanggaran aturan.",
+                "options": [
+                    {"text": "Pemrograman Dinamis", "isCorrect": false, "rationale": "Masalah N-Queens kurang cocok untuk Pemrograman Dinamis karena solusi sub-masalahnya tidak tumpang tindih secara efisien dan tujuannya adalah semua konfigurasi, bukan optimasi tunggal."},
+                    {"text": "Algoritma Serakah", "isCorrect": false, "rationale": "Algoritma Serakah tidak akan berhasil karena pilihan terbaik saat ini bisa menyebabkan kebuntuan di langkah berikutnya, dan ia tidak dapat mundur."},
+                    {"text": "Branch and Bound", "isCorrect": false, "rationale": "Meskipun bisa, Branch and Bound lebih fokus pada optimasi (solusi terbaik). N-Queens yang mencari semua solusi valid lebih sederhana diimplementasikan dengan Backtracking."},
+                    {"text": "Pencarian Menyeluruh dengan Pruning", "isCorrect": true, "rationale": "Backtracking pada dasarnya adalah bentuk Pencarian Menyeluruh (Brute Force) yang dioptimalkan dengan mekanisme pemangkasan (**pruning**) melalui aturan 'tidak saling menyerang' dan pembalikan jalur."},
+                    {"text": "Interpolation Search", "isCorrect": false, "rationale": "Interpolation Search adalah algoritma pencarian pada larik yang diurutkan, tidak relevan untuk masalah konfigurasi Ratu."}
+                ]
+            },
+            {
+                "question": "Strategi-strategi yang bertujuan untuk menghasilkan semua alternatif solusi (seperti Brute Force atau Backtracking) seringkali memiliki trade-off utama yaitu...",
+                "hint": "Pikirkan bagaimana kinerja (waktu eksekusi) akan berubah ketika jumlah item atau ukuran masalah bertambah sedikit.",
+                "options": [
+                    {"text": "Memerlukan memori yang sangat kecil.", "isCorrect": false, "rationale": "Algoritma ini sering memerlukan memori besar untuk menyimpan pohon ruang keadaan atau jalur yang dilalui."},
+                    {"text": "Tidak menjamin solusi yang ditemukan adalah yang optimal.", "isCorrect": false, "rationale": "Jika diterapkan untuk masalah optimasi, mereka menjamin solusi optimal karena mereka menemukan semua alternatif, meskipun lambat."},
+                    {"text": "Kompleksitas waktu yang eksponensial.", "isCorrect": true, "rationale": "Karena jumlah kemungkinan solusi alternatif (ruang solusi) sering bertambah secara eksponensial terhadap ukuran input, kompleksitas waktu ($O(k^n)$) menjadi kelemahan utama."},
+                    {"text": "Kesulitan dalam implementasi untuk masalah sederhana.", "isCorrect": false, "rationale": "Strategi ini relatif mudah diimplementasikan, terutama Brute Force."},
+                    {"text": "Hanya dapat digunakan pada masalah optimasi.", "isCorrect": false, "rationale": "Strategi ini dapat digunakan pada masalah non-optimasi, seperti masalah keputusan atau pencarian semua konfigurasi."}
+                ]
+            },
+            {
+                "question": "Ketika ruang solusi terlalu besar untuk dieksplorasi sepenuhnya (seperti pada TSP dengan $N > 20$), penggunaan **Heuristik** diperlukan. Apa peran utama Heuristik dalam konteks menghasilkan alternatif solusi?",
+                "hint": "Pikirkan tentang mengapa kita menggunakan jalan pintas atau perkiraan saat mencari solusi dalam kehidupan sehari-hari.",
+                "options": [
+                    {"text": "Mengubah masalah agar memiliki solusi yang deterministik.", "isCorrect": false, "rationale": "Heuristik tidak mengubah sifat deterministik suatu masalah, melainkan cara pencarian solusinya."},
+                    {"text": "Untuk memberikan panduan (guide) yang memungkinkan algoritma menemukan alternatif solusi yang 'cukup baik' (**near-optimal**) tanpa mencoba semuanya.", "isCorrect": true, "rationale": "Heuristik adalah aturan praktis untuk membuat pilihan yang cerdas, yang memandu pencarian dan menghasilkan solusi alternatif yang baik tanpa harus mencari di seluruh ruang solusi."},
+                    {"text": "Untuk menjamin bahwa solusi yang ditemukan adalah solusi global yang optimal.", "isCorrect": false, "rationale": "Heuristik tidak menjamin optimalitas global; justru itulah kelemahan utama dibandingkan dengan metode pencarian menyeluruh."},
+                    {"text": "Untuk menerapkan prinsip memecah masalah besar menjadi sub-masalah kecil yang independen.", "isCorrect": false, "rationale": "Ini adalah prinsip Bagi dan Kuasai (Divide and Conquer)."},
+                    {"text": "Untuk menghitung kompleksitas waktu secara pasti.", "isCorrect": false, "rationale": "Heuristik tidak berhubungan langsung dengan perhitungan kompleksitas waktu."}
+                ]
+            },
+            {
+                "question": "Strategi manakah yang sangat efektif dalam menghasilkan alternatif solusi pada masalah yang dapat direpresentasikan sebagai **pohon keputusan** (decision tree), di mana solusi akhir bergantung pada urutan pilihan di setiap tingkat?",
+                "hint": "Contoh permasalahan yang sering menggunakan strategi ini adalah menemukan jalur keluar dari labirin (maze).",
+                "options": [
+                    {"text": "Algoritma Serakah", "isCorrect": false, "rationale": "Algoritma Serakah tidak mengeksplorasi pohon keputusan secara menyeluruh dan tidak dapat mundur dari keputusan yang buruk."},
+                    {"text": "Backtracking", "isCorrect": true, "rationale": "Backtracking sangat cocok untuk masalah pohon keputusan (state-space tree) karena secara sistematis mencoba setiap cabang dan kembali jika tidak membuahkan hasil, sehingga dapat menemukan semua alternatif solusi yang valid."},
+                    {"text": "Pemrograman Dinamis", "isCorrect": false, "rationale": "Pemrograman Dinamis fokus pada struktur graf asiklik terarah (DAG) untuk masalah yang tumpang tindih, bukan pohon keputusan umum."},
+                    {"text": "Bagi dan Kuasai", "isCorrect": false, "rationale": "Strategi ini memecah masalah menjadi sub-masalah independen tanpa mekanisme eksplorasi dan pembalikan yang sistematis."},
+                    {"text": "Algoritma Probabilistik", "isCorrect": false, "rationale": "Algoritma Probabilistik menggunakan elemen acak dan tidak menjamin penemuan semua alternatif secara sistematis."}
+                ]
+            },
+            {
+                "question": "Manakah yang merupakan pemanfaatan utama dari strategi Bagi dan Kuasai (Divide and Conquer) dalam menghasilkan alternatif solusi?",
+                "hint": "Pikirkan bagaimana algoritma pengurutan Merge Sort atau Quicksort bekerja: membagi, menyelesaikan, lalu menggabungkan hasilnya.",
+                "options": [
+                    {"text": "Untuk memastikan solusi yang ditemukan adalah optimal global.", "isCorrect": false, "rationale": "Bagi dan Kuasai tidak menjamin optimalitas; sifatnya lebih tentang struktur masalah dan efisiensi waktu."},
+                    {"text": "Untuk memangkas cabang solusi yang memiliki biaya tinggi.", "isCorrect": false, "rationale": "Ini adalah fungsi utama dari strategi Branch and Bound."},
+                    {"text": "Untuk menghasilkan serangkaian solusi yang berbeda dari penggabungan (**combine**) alternatif solusi sub-masalah.", "isCorrect": true, "rationale": "Bagi dan Kuasai memecah masalah, dan solusi alternatif untuk masalah utama dapat timbul dari berbagai cara penggabungan solusi sub-masalah."},
+                    {"text": "Untuk mencoba setiap kemungkinan secara berurutan dari awal hingga akhir.", "isCorrect": false, "rationale": "Ini adalah ciri khas dari Pencarian Menyeluruh (Brute Force)."},
+                    {"text": "Untuk membuat keputusan terbaik di setiap langkah lokal.", "isCorrect": false, "rationale": "Ini adalah ciri khas dari Algoritma Serakah (Greedy)."}
+                ]
+            },
+            {
+                "question": "Apa yang terjadi pada ruang solusi ketika kita menambahkan batasan (**constraint**) atau pemangkasan (**pruning**) ke strategi Pencarian Menyeluruh?",
+                "hint": "Pikirkan tentang efek dari aturan 'tidak saling menyerang' pada permasalahan $N$-Queens terhadap jumlah kemungkinan penempatan yang diuji.",
+                "options": [
+                    {"text": "Ruang solusi menjadi tidak terhingga.", "isCorrect": false, "rationale": "Batasan dan pemangkasan justru akan mengurangi atau membatasi ruang solusi yang dieksplorasi."},
+                    {"text": "Strategi tersebut berubah menjadi Algoritma Serakah.", "isCorrect": false, "rationale": "Algoritma Serakah tidak memiliki mekanisme pembalikan (backtracking) seperti yang ada dalam Backtracking atau Branch and Bound."},
+                    {"text": "Eksplorasi ruang solusi menjadi lebih efisien dengan mengurangi jumlah alternatif yang harus diperiksa.", "isCorrect": true, "rationale": "Batasan dan pemangkasan mengurangi jumlah jalur pencarian (alternatif solusi) yang tidak valid atau tidak optimal, sehingga meningkatkan efisiensi."},
+                    {"text": "Tujuan algoritma berubah dari mencari solusi menjadi masalah keputusan.", "isCorrect": false, "rationale": "Tujuan algoritma tetap, hanya cara mencapai solusi yang dioptimalkan."},
+                    {"text": "Kompleksitas waktu berubah dari eksponensial menjadi linear.", "isCorrect": false, "rationale": "Perbaikan efisiensi biasanya tidak sampai ke tingkat linear (tetap eksponensial dalam kasus terburuk, tetapi jauh lebih cepat dalam praktiknya)."}
+                ]
+            }
+        ];
+
+        // --- VARIABEL GLOBAL ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answerSelected = false;
+
+        // --- ELEMEN DOM ---
+        const quizContainer = document.getElementById('quiz-container');
+        const scoreContainer = document.getElementById('score-container');
+        const questionEl = document.getElementById('question');
+        const optionsContainerEl = document.getElementById('options-container');
+        const progressEl = document.getElementById('progress');
+        const feedbackContainerEl = document.getElementById('feedback-container');
+        const nextButton = document.getElementById('next-button');
+        const scoreEl = document.getElementById('score');
+        const retryButton = document.getElementById('retry-button');
+        const hintContainer = document.getElementById('hint-container');
+        const hintButton = document.getElementById('hint-button');
+        const hintTextEl = document.getElementById('hint-text');
+
+        // --- FUNGSI ---
+
+        /**
+         * Memuat pertanyaan saat ini ke UI.
+         */
+        function loadQuestion() {
+            resetState();
+            const currentQuestion = quizData[currentQuestionIndex];
+
+            // Update progress
+            progressEl.textContent = `Soal ${currentQuestionIndex + 1} dari ${quizData.length}`;
+            
+            // Render pertanyaan
+            questionEl.textContent = currentQuestion.question;
+            renderMath(questionEl);
+
+            // Buat tombol opsi
+            currentQuestion.options.forEach((option, index) => {
+                const optionButton = document.createElement('button');
+                optionButton.innerHTML = option.text;
+                optionButton.classList.add('option', 'w-full', 'text-left', 'p-4', 'border-2', 'border-gray-300', 'rounded-lg', 'font-medium');
+                optionButton.dataset.index = index;
+                
+                optionButton.addEventListener('click', () => selectAnswer(optionButton, option, currentQuestion.options));
+                
+                optionsContainerEl.appendChild(optionButton);
+                renderMath(optionButton);
+            });
+
+            // Tampilkan petunjuk
+            if (currentQuestion.hint) {
+                hintTextEl.innerHTML = currentQuestion.hint;
+                renderMath(hintTextEl);
+                hintContainer.classList.remove('hidden');
+            }
+
+            // Update tombol Next
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextButton.textContent = 'Kirim';
+            } else {
+                nextButton.textContent = 'Berikutnya';
+            }
+        }
+
+        /**
+         * Menangani pemilihan jawaban.
+         */
+        function selectAnswer(selectedButton, selectedOption, allOptions) {
+            if (answerSelected) return; // Hanya izinkan satu jawaban
+            answerSelected = true;
+            
+            // Tandai tombol yang dipilih
+            selectedButton.classList.add('selected');
+
+            // Cek jawaban
+            const isCorrect = selectedOption.isCorrect;
+            if (isCorrect) {
+                score++;
+                selectedButton.classList.add('correct');
+            } else {
+                selectedButton.classList.add('incorrect');
+            }
+
+            // Tampilkan umpan balik (rasionalisasi)
+            feedbackContainerEl.classList.remove('hidden');
+            if (isCorrect) {
+                feedbackContainerEl.classList.add('bg-green-100', 'border', 'border-green-300', 'text-green-800');
+                feedbackContainerEl.classList.remove('bg-red-100', 'border-red-300', 'text-red-800');
+                feedbackContainerEl.innerHTML = `<strong class="font-semibold">Benar!</strong> ${selectedOption.rationale}`;
+            } else {
+                feedbackContainerEl.classList.add('bg-red-100', 'border', 'border-red-300', 'text-red-800');
+                feedbackContainerEl.classList.remove('bg-green-100', 'border-green-300', 'text-green-800');
+                
+                // Cari jawaban yang benar
+                const correctOption = allOptions.find(opt => opt.isCorrect);
+                feedbackContainerEl.innerHTML = `<strong class="font-semibold">Salah.</strong> ${selectedOption.rationale} <br><br> <strong class="font-semibold">Jawaban yang benar:</strong> ${correctOption.text}`;
+            }
+            renderMath(feedbackContainerEl);
+
+            // Nonaktifkan semua tombol opsi dan tunjukkan jawaban benar
+            Array.from(optionsContainerEl.children).forEach((button, index) => {
+                button.classList.add('disabled');
+                if (allOptions[index].isCorrect && !button.classList.contains('correct')) {
+                    button.classList.add('correct');
+                }
+            });
+        }
+
+        /**
+         * Pindah ke pertanyaan berikutnya atau tunjukkan hasil.
+         */
+        function nextQuestion() {
+            if (!answerSelected) {
+                // Bisa tambahkan alert custom jika ingin memaksa user menjawab
+                // Untuk saat ini, kita izinkan lanjut tanpa menjawab
+            }
+
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        /**
+         * Tampilkan layar hasil akhir.
+         */
+        function showResults() {
+            quizContainer.classList.add('hidden');
+            scoreContainer.classList.remove('hidden');
+            scoreEl.textContent = `${score} / ${quizData.length}`;
+        }
+
+        /**
+         * Mengulang kuis dari awal.
+         */
+        function retryQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            scoreContainer.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        /**
+         * Mereset state UI untuk pertanyaan baru.
+         */
+        function resetState() {
+            answerSelected = false;
+            optionsContainerEl.innerHTML = '';
+            feedbackContainerEl.innerHTML = '';
+            feedbackContainerEl.classList.add('hidden');
+            hintContainer.classList.add('hidden');
+            hintTextEl.classList.add('hidden');
+        }
+
+        /**
+         * Menjalankan KaTeX auto-render pada elemen.
+         */
+        function renderMath(element) {
+            if (window.renderMathInElement) {
+                window.renderMathInElement(element, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false},
+                        {left: '\\(', right: '\\)', display: false},
+                        {left: '\\[', right: '\\]', display: true}
+                    ],
+                    throwOnError : false
+                });
+            }
+        }
+
+        // --- EVENT LISTENERS ---
+        nextButton.addEventListener('click', nextQuestion);
+        retryButton.addEventListener('click', retryQuiz);
+        hintButton.addEventListener('click', () => {
+            hintTextEl.classList.toggle('hidden');
+        });
+
+        // --- INISIALISASI ---
+        // Render KaTeX saat DOM siap
+        document.addEventListener("DOMContentLoaded", () => {
+            loadQuestion();
+        });
+
+    </script>
+</body>
+</html>
